@@ -214,6 +214,9 @@ code{overflow-wrap:anywhere;font-size:13px}
   <label class="f" for="rMail">Adresse où envoyer la feuille du mois</label><input id="rMail" type="email" placeholder="ex. paie@sinthylene.fr" inputmode="email">
   <label class="f">Horaire prévu (défini par votre responsable)</label>
   <div class="scroll" id="rHor"></div>
+  <label class="f" for="rCfg">Nouvel horaire envoyé par votre responsable ? Collez le lien ici :</label>
+  <input id="rCfg" type="text" placeholder="Collez le lien reçu par SMS" autocomplete="off">
+  <button class="second" id="rCfgBtn">Mettre à jour mon horaire</button>
   <h2>Installer l'appli</h2>
   <button class="second hide" id="instBtn">Installer sur ce téléphone</button>
   <p class="mute"><b>iPhone</b> : dans Safari, bouton Partager → « Sur l'écran d'accueil ».<br><b>Android</b> : dans Chrome, menu ⋮ → « Installer l'application » ou « Ajouter à l'écran d'accueil ».</p>
@@ -224,6 +227,7 @@ code{overflow-wrap:anywhere;font-size:13px}
   <label class="second" for="bkIn" style="cursor:pointer">Restaurer une sauvegarde</label>
   <input type="file" id="bkIn" accept=".json,application/json,text/plain" class="hide">
   <h2>Autres</h2>
+  <p class="mute">Version de l'appli : <b id="appV"></b></p>
   <button class="lnk" data-go="admin">Espace responsable</button><br>
   <button class="lnk" id="resetAll">Réinitialiser l'appli sur ce téléphone</button>
 </section>
@@ -642,6 +646,7 @@ function appliquerCfg(c) {
   if (S.profil && S.profil.nom !== c.nom) ask('Changer de salarié ?', `<p>Ce téléphone est configuré pour <b>${esc(S.profil.nom)}</b>. Le lien concerne <b>${esc(c.nom)}</b>.</p>`, [{label: 'Utiliser ' + c.nom, cls: 'primary', fn: faire}, {label: 'Annuler'}]);
   else faire();
 }
+$('#rCfgBtn').addEventListener('click', () => { const c = lireCfg($('#rCfg').value); if (c) { $('#rCfg').value = ''; appliquerCfg(c); } else toast('Lien non reconnu'); });
 $('#cfgApply').addEventListener('click', () => { const c = lireCfg($('#cfgPaste').value); if (c) appliquerCfg(c); else toast('Lien non reconnu'); });
 
 /* ---------- Accueil ---------- */
@@ -758,6 +763,8 @@ function runConso() {
 }
 
 /* ---------- Démarrage ---------- */
+const APPV = '__VERSION__';   // remplacé automatiquement à la publication (GitHub Actions)
+$('#appV').textContent = APPV.indexOf('__') === 0 ? 'fichier local (non publié)' : APPV;
 function route() {
   const h = location.hash;
   if (h.startsWith('#cfg=')) { const c = lireCfg(h); history.replaceState(null, '', base()); if (c) { appliquerCfg(c); return; } toast('Lien non reconnu'); }

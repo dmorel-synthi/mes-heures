@@ -1,0 +1,46 @@
+# Publication automatique de l'appli « Mes heures » sur GitHub Pages.
+# À chaque nouveau fichier déposé sur main, GitHub :
+#   1. donne un numéro de version unique (date + commit) à index.html et sw.js,
+#   2. publie le site. Plus aucune modification manuelle de sw.js.
+name: Publier l'appli
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Numéro de version et préparation du site
+        run: |
+          VERSION="$(TZ=Europe/Paris date +%Y-%m-%d_%Hh%M)-${GITHUB_SHA::7}"
+          mkdir _site
+          cp index.html manifest.webmanifest sw.js *.png _site/
+          sed -i "s/__VERSION__/$VERSION/g" _site/index.html _site/sw.js
+          echo "Version publiée : $VERSION"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+      - name: Publication
+        id: deploiement
+        uses: actions/deploy-pages@v4
