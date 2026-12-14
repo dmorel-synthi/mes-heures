@@ -35,7 +35,8 @@ Les téléphones prennent la nouvelle version à la prochaine ouverture avec ré
    - **Android (Chrome)** : menu ⋮ → « Installer l'application ».
    - **iPhone (Safari)** : Partager → « Sur l'écran d'accueil ». Sur iPhone, l'appli installée a un stockage séparé de Safari : à la première ouverture, coller le lien dans « J'ai reçu un lien ».
 5. **Changement d'horaire** (contrainte de production, avenant) : dans l'espace responsable, modifier l'horaire du salarié, mettre en **date d'effet** le premier jour concerné (de préférence un lundi), copier et renvoyer son lien. Le salarié l'ouvre (Android) ou, sur iPhone, le colle dans Réglages → « Mettre à jour mon horaire ». Le prénom doit être identique à celui du téléphone. Les heures déjà saisies sont conservées et les jours antérieurs gardent l'ancien horaire.
-6. **Téléphone repris par un autre salarié ou utilisé pour des essais** : envoyer la feuille du mois si besoin, puis Réglages → « Réinitialiser l'appli », puis ouvrir le lien du nouveau salarié.
+6. **Retrouver la liste des salariés sur un autre appareil** (ex. saisie sur le téléphone, gestion sur l'ordinateur) : dans l'espace responsable de l'appareil qui a la liste, « Envoyer la liste par email » ou « Copier le lien de la liste ». Sur l'autre appareil, ouvrir ce lien dans le navigateur, ou le coller dans « Coller un lien de liste reçu » → « Importer la liste ». Sur un poste sans salarié configuré, l'appli s'ouvre ensuite directement sur l'espace responsable.
+7. **Téléphone repris par un autre salarié ou utilisé pour des essais** : envoyer la feuille du mois si besoin, puis Réglages → « Réinitialiser l'appli », puis ouvrir le lien du nouveau salarié.
 
 ## Règles de calcul
 

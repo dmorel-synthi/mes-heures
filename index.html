@@ -240,6 +240,13 @@ code{overflow-wrap:anywhere;font-size:13px}
   <label class="f" for="aDu">Date d'effet des horaires</label><input id="aDu" type="date">
   <div id="emps"></div>
   <button class="second" id="addEmp">+ Ajouter un salarié</button>
+  <h2>Retrouver la liste sur un autre appareil</h2>
+  <p class="mute">La liste des salariés est enregistrée uniquement sur l'appareil où elle a été saisie. Pour la retrouver ailleurs (ordinateur, autre navigateur) : envoyez-la depuis cet appareil, puis ouvrez le lien reçu sur l'autre appareil, ou collez-le ci-dessous.</p>
+  <button class="second" id="eqMail">Envoyer la liste par email</button>
+  <button class="second" id="eqCopy">Copier le lien de la liste</button>
+  <label class="f" for="eqIn">Coller un lien de liste reçu</label>
+  <input id="eqIn" type="text" placeholder="Collez le lien reçu (…#equipe=…)" autocomplete="off">
+  <button class="second" id="eqImp">Importer la liste</button>
   <h2>Regrouper les feuilles reçues</h2>
   <p class="mute">Sélectionnez les fichiers CSV reçus par email (ou collez le contenu des emails ci-dessous) : l'appli fait les totaux par salarié et par semaine, prêts à coller dans votre fichier de suivi.</p>
   <label class="second" for="cIn" style="cursor:pointer">Choisir les fichiers reçus</label>
@@ -698,6 +705,22 @@ $('#emps').addEventListener('click', async e => {
   try { await navigator.clipboard.writeText(l); toast('Lien de ' + em.nom + ' copié'); } catch (err) { ask('Lien de ' + em.nom, `<p><code>${esc(l)}</code></p>`); }
 });
 $('#addEmp').addEventListener('click', () => { A.emps.push({nom: '', j: [8.75, 8.75, 8.75, 8.75, 0, 0, 0]}); saveA(); renderAdmin(); });
+/* Transfert de la liste des salariés entre appareils */
+const lienEquipe = () => base() + '#equipe=' + b64e(JSON.stringify({v: 1, email: A.email || '', emps: A.emps.filter(e => e.nom)}));
+function lireEquipe(txt) { const m = String(txt).match(/equipe=([A-Za-z0-9_-]+)/); if (!m) return null; try { const o = JSON.parse(b64d(m[1])); return o && Array.isArray(o.emps) ? o : null; } catch (e) { return null; } }
+function importerEquipe(o) {
+  const n = A.emps.filter(e => e.nom).length;
+  const faire = () => {
+    A = {email: o.email || A.email || '', emps: o.emps.map(e => ({nom: String(e.nom || ''), j: [0,1,2,3,4,5,6].map(i => +((e.j || [])[i]) || 0)}))};
+    if (!A.emps.length) A.emps.push({nom: '', j: [8.75, 8.75, 8.75, 8.75, 0, 0, 0]});
+    saveA(); go('admin'); toast(o.emps.length + ' salarié(s) importé(s) ✓');
+  };
+  ask('Importer la liste ?', `<p>Liste reçue : <b>${o.emps.length}</b> salarié(s) : ${esc(o.emps.map(e => e.nom).join(', '))}.</p>${n ? `<p>Elle remplacera la liste actuelle de cet appareil (${n} salarié(s)).</p>` : ''}`,
+    [{label: 'Importer', cls: 'primary', fn: faire}, {label: 'Annuler'}]);
+}
+$('#eqCopy').addEventListener('click', async () => { const l = lienEquipe(); try { await navigator.clipboard.writeText(l); toast('Lien de la liste copié'); } catch (e) { ask('Lien de la liste', `<p><code>${esc(l)}</code></p>`); } });
+$('#eqMail').addEventListener('click', () => { location.href = 'mailto:' + encodeURIComponent(A.email || '') + '?subject=' + encodeURIComponent('Mes heures — liste des salariés') + '&body=' + encodeURIComponent("Ouvrez ce lien sur l'autre appareil (ou collez-le dans Espace responsable → Coller un lien de liste reçu) :\n\n" + lienEquipe()); });
+$('#eqImp').addEventListener('click', () => { const o = lireEquipe($('#eqIn').value); if (o) { $('#eqIn').value = ''; importerEquipe(o); } else toast('Lien non reconnu'); });
 $('#aBack').addEventListener('click', () => { history.replaceState(null, '', base()); go(S.profil ? 'saisie' : 'accueil'); });
 
 /* Regroupement des feuilles reçues */
@@ -768,8 +791,10 @@ $('#appV').textContent = APPV.indexOf('__') === 0 ? 'fichier local (non publié)
 function route() {
   const h = location.hash;
   if (h.startsWith('#cfg=')) { const c = lireCfg(h); history.replaceState(null, '', base()); if (c) { appliquerCfg(c); return; } toast('Lien non reconnu'); }
+  if (h.startsWith('#equipe=')) { const o = lireEquipe(h); history.replaceState(null, '', base()); go('admin'); if (o) importerEquipe(o); else toast('Lien non reconnu'); return; }
   if (h === '#admin') { go('admin'); return; }
-  go(S.profil ? 'saisie' : 'accueil');
+  // Sur le poste du responsable (aucun salarié configuré mais une liste d'équipe) : ouvrir l'espace responsable.
+  go(S.profil ? 'saisie' : A.emps.some(e => e.nom) ? 'admin' : 'accueil');
 }
 window.addEventListener('hashchange', route);
 route();
